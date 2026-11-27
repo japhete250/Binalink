@@ -38,9 +38,26 @@ export function InviteAcceptance({ token, groupName, groupDescription, expiresAt
     setIsAccepting(true);
     try {
       const { error: acceptError } = await createSupabaseBrowserClient().rpc("accept_group_invitation", { p_token: token });
-      if (acceptError) throw acceptError;
+      if (acceptError) {
+        console.error("Group invitation acceptance failed", acceptError);
+        const message = acceptError.message.toLowerCase();
+        if (message.includes("belongs to another account")) {
+          setError(t.invitationWrongAccount);
+        } else if (message.includes("membership request or membership already exists")) {
+          setResolvedStatus("ACCEPTED");
+          setError(t.invitationAlreadyRequested);
+        } else if (message.includes("unavailable or has expired")) {
+          setResolvedStatus("EXPIRED");
+          setError(t.invitationExpired);
+        } else {
+          setError(t.invitationAcceptFailed);
+        }
+        return;
+      }
+      setResolvedStatus("ACCEPTED");
       router.refresh();
-    } catch {
+    } catch (caughtError) {
+      console.error("Group invitation acceptance failed", caughtError);
       setError(t.invitationAcceptFailed);
     } finally {
       setIsAccepting(false);
@@ -66,6 +83,7 @@ export function InviteAcceptance({ token, groupName, groupDescription, expiresAt
           <div className="invite-group-name">{groupName}</div>
           {groupDescription && <p className="invite-group-description">{groupDescription}</p>}
           {accepted ? <p className="invite-pending-message"><Check size={17} aria-hidden="true" />{isAlreadyMember ? t.invitationAlreadyMember : t.invitationPending}</p> : <p>{t.invitePageDescription}</p>}
+          {!accepted && <p className="invite-group-description">{t.invitationIdentityHint}</p>}
         </>}
         {expired && <p>{t.invitationExpired}</p>}
         {error && <p className="form-error" role="alert">{error}</p>}

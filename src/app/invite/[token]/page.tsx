@@ -27,9 +27,10 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
 
   const expired = invitation.invitation_status === "EXPIRED";
   const alreadyMember = invitation.membership_status === "ACTIVE";
+  const joinRequestPending = invitation.membership_status === "PENDING";
   const unavailableMembership = invitation.membership_status === "SUSPENDED"
     || (invitation.invitation_status === "ACCEPTED" && invitation.membership_status === "LEFT");
-  const status = unavailableMembership ? "UNAVAILABLE" : expired ? "EXPIRED" : invitation.invitation_status === "ACCEPTED" || alreadyMember ? "ACCEPTED" : "PENDING";
+  const status = unavailableMembership ? "UNAVAILABLE" : expired ? "EXPIRED" : invitation.invitation_status === "ACCEPTED" || alreadyMember || joinRequestPending ? "ACCEPTED" : "PENDING";
 
   return <InviteAcceptance token={token} groupName={invitation.group_name} groupDescription={invitation.group_description} expiresAt={invitation.expires_at} status={status} isAlreadyMember={alreadyMember} />;
 }

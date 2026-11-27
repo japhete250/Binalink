@@ -22,7 +22,9 @@ Requirements: Node.js 20.9 or newer, npm, Docker, and the Supabase CLI.
 
 The seed creates fictional users Aline Mukamana, Jean Claude Niyonsaba, Chantal Uwase, Emmanuel Habimana, and Diane Ingabire, along with `Twiteze Imbere` and `Abahuzabikorwa`. These accounts are local fixtures for OTP testing; the seed must not be used against production data.
 
-Group invitation links are generated for sharing after selecting a phone number or email address. This phase does not send outbound SMS or email; that transport belongs to the later payment/notification provider work. Email invitations can only be viewed and accepted by a Supabase account with that email verified.
+Group invitation links are generated for sharing after selecting a phone number or email address. This phase does not send outbound SMS or email; that transport belongs to the later payment/notification provider work. Phone invitation links are bearer links, so share them only with the intended invitee. Email invitations can only be viewed and accepted by a Supabase account with that email verified. Accepting an invitation creates a join request that a group leader must approve.
+
+To apply invitation changes to the hosted Supabase database, link the project with `npx supabase link --project-ref <project-ref>` and run `npx supabase db push`. Do not run `db reset` against production.
 
 ## Security and money
 
