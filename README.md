@@ -14,6 +14,12 @@ Requirements: Node.js 20.9 or newer, npm, Docker, and the Supabase CLI.
 4. Configure Supabase Auth phone sign-in with an SMS provider or local test OTP.
 5. Start the app with `npm run dev` and open `http://localhost:3000`.
 
+## Search engine indexing
+
+- Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin of the deployed site (currently, `https://binalink-qt33.vercel.app`).
+- The app publishes `/sitemap.xml` with its public homepage and `/robots.txt` to guide crawlers away from authenticated pages.
+- After deployment, add and verify the site in [Google Search Console](https://search.google.com/search-console), then submit `https://binalink-qt33.vercel.app/sitemap.xml`. Indexing is controlled by Google and is not guaranteed.
+
 The seed creates fictional users Aline Mukamana, Jean Claude Niyonsaba, Chantal Uwase, Emmanuel Habimana, and Diane Ingabire, along with `Twiteze Imbere` and `Abahuzabikorwa`. These accounts are local fixtures for OTP testing; the seed must not be used against production data.
 
 Group invitation links are generated for sharing after selecting a phone number or email address. This phase does not send outbound SMS or email; that transport belongs to the later payment/notification provider work. Email invitations can only be viewed and accepted by a Supabase account with that email verified.
