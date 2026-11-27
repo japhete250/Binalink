@@ -1,0 +1,3 @@
+export default function DashboardLoading() {
+  return <main className="dashboard-shell" aria-busy="true"><aside className="dashboard-sidebar" aria-hidden="true" /><section className="dashboard-main" aria-hidden="true"><div className="skeleton skeleton-title" /><div className="skeleton skeleton-welcome" /><div className="skeleton-grid"><div className="skeleton skeleton-stat" /><div className="skeleton skeleton-stat" /><div className="skeleton skeleton-stat" /></div><div className="skeleton skeleton-panel" /></section></main>;
+}
