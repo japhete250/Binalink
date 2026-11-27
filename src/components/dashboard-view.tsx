@@ -75,7 +75,9 @@ export function DashboardView({
 
   const navItems = [
     { label: t.dashboard, icon: Home, href: "/dashboard", active: true },
-    { label: t.createGroup, icon: Users, href: "/groups/new", active: false },
+    { label: t.myGroups, icon: Users, href: "/dashboard#groups", active: false },
+    { label: t.contributions, icon: WalletCards, href: "/contributions", active: false },
+    { label: t.history, icon: Clock3, href: "/dashboard#activity", active: false },
     { label: t.profile, icon: UserRound, href: "/profile", active: false },
   ];
   const initials = fullName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
@@ -164,9 +166,9 @@ export function DashboardView({
         </section>
 
         <div className="dashboard-columns">
-          <section className="dashboard-panel">
+          <section className="dashboard-panel" id="groups">
             <div className="panel-heading"><h3>{t.groupsTitle}</h3><a className="panel-link" href="#groups">{t.viewAll}<ChevronRight size={15} aria-hidden="true" /></a></div>
-            {groups.length ? <div className="group-list" id="groups">{groups.map((group) => (
+            {groups.length ? <div className="group-list">{groups.map((group) => (
                 <Link className="group-row" href={`/groups/${group.id}`} key={group.id}>
                 <span className="group-emblem"><Users size={19} aria-hidden="true" /></span>
                 <span className="group-row-copy"><strong>{group.name}</strong><small>{group.role === "GROUP_LEADER" ? t.leaderRole : t.memberRole}</small></span>
@@ -189,7 +191,7 @@ export function DashboardView({
             })}</div> : <div className="empty-state"><CalendarDays size={23} aria-hidden="true" /><strong>{t.emptyContributions}</strong></div>}
           </section>
 
-          <section className="dashboard-panel">
+          <section className="dashboard-panel" id="activity">
             <div className="panel-heading"><h3>{t.recentTitle}</h3></div>
             {recent.length ? <div className="activity-list">{recent.map((item, index) => <div className="activity-row" key={`${item.dueDate}-${index}`}><span className="activity-dot"><Check size={15} aria-hidden="true" /></span><span className="activity-copy"><strong>{t.contributions}</strong><small>{item.dueDate}</small></span><span className="status-badge confirmed">{statusLabel(item.status)}</span></div>)}</div> : <div className="empty-state"><CircleDollarSign size={23} aria-hidden="true" /><strong>{t.emptyActivity}</strong></div>}
           </section>
@@ -197,7 +199,7 @@ export function DashboardView({
       </section>
 
       <nav className="mobile-bottom-nav" aria-label={t.dashboard}>
-        <Link className="active" href="/dashboard"><Home aria-hidden="true" />{t.dashboard}</Link><Link href="/groups/new"><Plus aria-hidden="true" />{t.createGroup}</Link><Link href="/profile"><UserRound aria-hidden="true" />{t.profile}</Link>
+        {navItems.map(({ label, icon: Icon, href, active }) => <Link className={active ? "active" : ""} href={href} key={label} aria-current={active ? "page" : undefined}><Icon aria-hidden="true" /><span>{label}</span></Link>)}
       </nav>
     </main>
   );

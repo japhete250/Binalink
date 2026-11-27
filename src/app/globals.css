@@ -401,8 +401,9 @@ a { color: inherit; text-decoration: none; }
   .invite-page-main { margin: 35px auto; padding: 23px 17px; }
   .invite-page-main h1 { font-size: 28px; }
   .dashboard-top-actions .icon-button { min-width: 38px; }
-  .mobile-bottom-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgb(255 254 250 / 96%); backdrop-filter: blur(12px); }
-  .mobile-bottom-nav a { display: grid; min-height: 48px; align-content: center; justify-items: center; gap: 2px; color: #738078; font-size: 9px; }
+  .mobile-bottom-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgb(255 254 250 / 96%); backdrop-filter: blur(12px); }
+  .mobile-bottom-nav a { display: grid; min-width: 0; min-height: 48px; align-content: center; justify-items: center; gap: 2px; overflow: hidden; color: #738078; font-size: 9px; text-align: center; }
+  .mobile-bottom-nav a span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
   .mobile-bottom-nav a.active { color: var(--forest); font-weight: 800; }
   .mobile-bottom-nav svg { width: 19px; height: 19px; }
 }
