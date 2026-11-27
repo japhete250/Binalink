@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type Language, translate } from "@/i18n/translations";
+import { inferInvitationChannel } from "@/lib/invitation";
 import { normalizeRwandanPhone } from "@/lib/phone";
 import { formatRwf } from "@/lib/money";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -244,10 +245,19 @@ export function GroupManagement({ group, role, members, invitations, cycle, cont
     setInviteNotice("");
     setInviteUrl("");
 
-    const invitePhone = channel === "phone" ? normalizeRwandanPhone(target) : null;
-    const inviteEmail = channel === "email" ? target.trim().toLowerCase() : null;
-    if ((channel === "phone" && !invitePhone) || (channel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail ?? ""))) {
-      setInviteError(t.invitationFailed);
+    const trimmedTarget = target.trim();
+    const normalizedPhone = normalizeRwandanPhone(trimmedTarget);
+    const resolvedChannel = inferInvitationChannel(trimmedTarget, channel);
+    if (resolvedChannel !== channel) setChannel(resolvedChannel);
+
+    const invitePhone = resolvedChannel === "phone" ? normalizedPhone : null;
+    const inviteEmail = resolvedChannel === "email" ? trimmedTarget.toLowerCase() : null;
+    if (resolvedChannel === "phone" && !invitePhone) {
+      setInviteError(t.validPhone);
+      return;
+    }
+    if (resolvedChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail ?? "")) {
+      setInviteError(t.validEmail);
       return;
     }
 
@@ -265,7 +275,8 @@ export function GroupManagement({ group, role, members, invitations, cycle, cont
       setInviteNotice(t.invitationReady);
       setTarget("");
       router.refresh();
-    } catch {
+    } catch (caughtError) {
+      console.error("Group invitation creation failed", caughtError);
       setInviteError(t.invitationFailed);
     } finally {
       setIsInviting(false);
@@ -390,12 +401,12 @@ export function GroupManagement({ group, role, members, invitations, cycle, cont
           <div className="group-section-heading"><div><h2>{t.inviteMember}</h2><p>{t.inviteTargetHint}</p></div><UserPlus size={20} aria-hidden="true" /></div>
           <form className="invite-form" onSubmit={createInvitation}>
             <div className="auth-tabs" role="group" aria-label={t.inviteMember}>
-              <button type="button" aria-pressed={channel === "phone"} onClick={() => { setChannel("phone"); setTarget(""); setInviteError(""); }}>{t.inviteByPhone}</button>
-              <button type="button" aria-pressed={channel === "email"} onClick={() => { setChannel("email"); setTarget(""); setInviteError(""); }}>{t.inviteByEmail}</button>
+              <button type="button" aria-pressed={channel === "phone"} onClick={() => { setChannel("phone"); setInviteError(""); }}>{t.inviteByPhone}</button>
+              <button type="button" aria-pressed={channel === "email"} onClick={() => { setChannel("email"); setInviteError(""); }}>{t.inviteByEmail}</button>
             </div>
             <div className="invite-input-row">
               <label className="sr-only" htmlFor="invite-target">{t.inviteTarget}</label>
-              <input className="text-field" id="invite-target" autoComplete={channel === "phone" ? "tel" : "email"} inputMode={channel === "phone" ? "tel" : "email"} type={channel === "phone" ? "tel" : "email"} value={target} onChange={(event) => setTarget(event.target.value)} placeholder={channel === "phone" ? "+250 788 123 456" : "name@example.com"} required />
+              <input className="text-field" id="invite-target" autoComplete={channel === "phone" ? "tel" : "email"} inputMode={channel === "phone" ? "tel" : "email"} type="text" value={target} onChange={(event) => { setTarget(event.target.value); setInviteError(""); }} placeholder={channel === "phone" ? "+250 788 123 456" : "name@example.com"} required />
               <button className="button-primary" type="submit" disabled={isInviting}>{isInviting ? t.creatingInvitation : t.sendInvitation}<ArrowRight size={16} aria-hidden="true" /></button>
             </div>
           </form>
