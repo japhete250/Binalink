@@ -168,7 +168,7 @@ begin
 
   if p_amount > member_savings * settings_record.max_loan_multiple then
     raise exception 'Loan amount exceeds the configured savings multiple';
-  end;
+  end if;
   if p_amount > group_cash then raise exception 'The group has insufficient available cash'; end if;
 
   if exists (
@@ -310,7 +310,7 @@ begin
     values (loan_record.borrower_id, 'Loan approved',
       'Your loan request reached the required approvals and is ready for disbursement.');
     return 'APPROVED';
-  end;
+  end if;
   return 'PENDING';
 end;
 $$;
