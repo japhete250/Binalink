@@ -41,6 +41,7 @@ To apply invitation changes to the hosted Supabase database, link the project wi
 - Leaders configure interest type, monthly interest, loan multiplier, repayment period, penalty, approvals, and repeat-loan rules under each group's **Loan settings** screen.
 - Members apply at `/groups/{group-id}/loans/new`. The server validates membership, savings, available cash, repayment period, overdue loans, and repeat-loan settings.
 - Flat interest is `principal × monthly rate × months / 100`. A reducing-balance estimate uses `principal × monthly rate × (months + 1) / 200`.
+- For the hosted app, link the Supabase project and run `npx supabase db push` so the loan RPCs and the schema-cache refresh migration are installed.
 - Monthly repayment installments are distributed with exact RWF integer rounding; the final installment absorbs the remainder.
 - A leader decision is a separate immutable approval record. Approval becomes final only after the configured threshold. The applicant cannot approve or reject their own loan.
 - Members can submit repayments for leader confirmation; leaders can also record confirmed repayments directly.

@@ -7,6 +7,13 @@ import { ArrowLeft, Check, HandCoins, X } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatRwf } from "@/lib/money";
 
+function formatLoanRpcError(error: { code?: string; message: string }) {
+  if (error.code === "PGRST202" && error.message.toLowerCase().includes("schema cache")) {
+    return "Loan functions are not installed in the database yet. Apply supabase/migrations/202611210007_loans_v2.sql, then reload the Supabase API schema.";
+  }
+  return error.message;
+}
+
 export type LoanSettingsValue = {
   interest_rate_percent: string;
   interest_type: "FLAT" | "REDUCING_BALANCE";
@@ -41,7 +48,7 @@ export function LoanSettingsForm({ groupId, initial }: { groupId: string; initia
       p_approvals_mode: settings.approvals_mode,
       p_allow_active_loan_repeat: settings.allow_active_loan_repeat,
     });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else {
       setNotice("Loan settings saved.");
       router.refresh();
@@ -97,7 +104,7 @@ export function LoanApplicationForm({ groupId, maxMonths }: { groupId: string; m
       p_amount: numericAmount,
       p_repayment_months: Number(months),
     });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else setPreview(data as Record<string, string | number>);
   }
 
@@ -112,7 +119,7 @@ export function LoanApplicationForm({ groupId, maxMonths }: { groupId: string; m
       p_purpose: purpose,
       p_note: note,
     });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else router.push(`/groups/${groupId}/loans`);
     setBusy(false);
   }
@@ -160,7 +167,7 @@ export function LoanActions({ loanId, status, isLeader, isBorrower }: {
     const { error: rpcError } = await createSupabaseBrowserClient().rpc("review_loan_v2", {
       p_loan_id: loanId, p_decision: decision, p_reason: comment,
     });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else router.refresh();
     setBusy(false);
   }
@@ -169,7 +176,7 @@ export function LoanActions({ loanId, status, isLeader, isBorrower }: {
     setBusy(true);
     setError("");
     const { error: rpcError } = await createSupabaseBrowserClient().rpc("disburse_loan_v2", { p_loan_id: loanId });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else router.refresh();
     setBusy(false);
   }
@@ -183,7 +190,7 @@ export function LoanActions({ loanId, status, isLeader, isBorrower }: {
       p_amount: Number(amount),
       p_payment_ref: paymentRef,
     });
-    if (rpcError) setError(rpcError.message);
+    if (rpcError) setError(formatLoanRpcError(rpcError));
     else { setAmount(""); setPaymentRef(""); router.refresh(); }
     setBusy(false);
   }

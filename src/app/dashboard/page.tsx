@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { DashboardView, type DashboardContribution, type DashboardGroup } from "@/components/dashboard-view";
+import { DashboardView, type DashboardContribution, type DashboardGroup, type DashboardLoanRequest } from "@/components/dashboard-view";
 import { ledgerBalance } from "@/lib/money";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { translate } from "@/i18n/translations";
@@ -13,6 +13,7 @@ type MembershipRecord = {
 type ContributionRecord = { amount: string; status: string; due_date: string };
 type LedgerRecord = { debit: string; credit: string };
 type InvitationRecord = { id: string; token: string; created_at: string };
+type LoanRequestRecord = { id: string; group_id: string; principal: string };
 
 export const instant = false;
 
@@ -61,6 +62,28 @@ export default async function DashboardPage() {
     contributionAmount: membership.savings_groups.contribution_amount, currency: membership.savings_groups.currency,
     groupType: membership.savings_groups.group_type, contributionFrequency: membership.savings_groups.contribution_frequency, role: membership.role,
   }] : []);
+  const leaderGroups = groups.filter((group) => group.role === "GROUP_LEADER");
+  let loanRequests: DashboardLoanRequest[] = [];
+  if (leaderGroups.length) {
+    const loanRequestsResult = await supabase
+      .from("loans")
+      .select("id, group_id, principal")
+      .in("group_id", leaderGroups.map((group) => group.id))
+      .eq("status", "PENDING")
+      .order("requested_at", { ascending: false })
+      .limit(10);
+    if (loanRequestsResult.error) {
+      console.error("Dashboard loan request lookup failed", loanRequestsResult.error);
+      throw loanRequestsResult.error;
+    }
+    const groupNames = new Map(leaderGroups.map((group) => [group.id, group.name]));
+    loanRequests = ((loanRequestsResult.data ?? []) as LoanRequestRecord[]).map((loan) => ({
+      id: loan.id,
+      groupId: loan.group_id,
+      groupName: groupNames.get(loan.group_id) ?? "",
+      amount: loan.principal,
+    }));
+  }
   const contributions = [
     ...((upcomingResult.data ?? []) as unknown as ContributionRecord[]),
     ...((recentResult.data ?? []) as unknown as ContributionRecord[]),
@@ -84,6 +107,7 @@ export default async function DashboardPage() {
     contributions={contributionView}
     nextPayout={nextPayout}
     invitations={invitations}
+    loanRequests={loanRequests}
     currentTime={currentTime}
   />;
 }

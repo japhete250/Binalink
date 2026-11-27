@@ -21,6 +21,7 @@ export type DashboardGroup = {
 
 export type DashboardContribution = { amount: string; status: string; dueDate: string };
 export type DashboardInvitation = { id: string; token: string };
+export type DashboardLoanRequest = { id: string; groupId: string; groupName: string; amount: string };
 
 export function DashboardView({
   fullName,
@@ -31,6 +32,7 @@ export function DashboardView({
   contributions,
   nextPayout,
   invitations,
+  loanRequests,
   currentTime,
 }: {
   fullName: string;
@@ -41,6 +43,7 @@ export function DashboardView({
   contributions: DashboardContribution[];
   nextPayout: { groupName: string; amount: string; scheduledAt: string } | null;
   invitations: DashboardInvitation[];
+  loanRequests: DashboardLoanRequest[];
   currentTime: string;
 }) {
   const [language, setLanguage] = useState<Language>("rw");
@@ -78,7 +81,8 @@ export function DashboardView({
   const initials = fullName.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
   const dateLocale = language === "rw" ? "rw-RW" : language === "fr" ? "fr-RW" : "en-RW";
   const currentTimeMs = new Date(currentTime).getTime();
-  const notificationCount = invitations.length > 9 ? "9+" : invitations.length;
+  const totalNotificationCount = invitations.length + loanRequests.length;
+  const notificationCount = totalNotificationCount > 9 ? "9+" : totalNotificationCount;
 
   function statusLabel(status: string) {
     if (status === "CONFIRMED") return t.confirmed;
@@ -115,22 +119,29 @@ export function DashboardView({
               <button
                 className="icon-button notification-button"
                 type="button"
-                aria-label={`${t.notifications}${invitations.length ? ` (${invitations.length})` : ""}`}
+                aria-label={`${t.notifications}${totalNotificationCount ? ` (${totalNotificationCount})` : ""}`}
                 aria-expanded={notificationsOpen}
                 aria-controls="dashboard-notifications"
                 onClick={() => setNotificationsOpen((open) => !open)}
               >
                 <Bell size={18} aria-hidden="true" />
-                {invitations.length > 0 && <span className="notification-count">{notificationCount}</span>}
+                {totalNotificationCount > 0 && <span className="notification-count">{notificationCount}</span>}
               </button>
               {notificationsOpen && <section className="notification-menu" id="dashboard-notifications" aria-label={t.notifications}>
                 <h2>{t.notifications}</h2>
-                {invitations.length ? <ul className="notification-list">
+                {invitations.length || loanRequests.length ? <ul className="notification-list">
                   {invitations.map((invitation) => <li key={invitation.id}>
                     <Link className="notification-item" href={`/invite/${encodeURIComponent(invitation.token)}`} onClick={() => setNotificationsOpen(false)}>
                       <strong>{t.newGroupInvitation}</strong>
                       <span>{t.invitationNotificationText}</span>
                       <small>{t.openInvitation}<ArrowRight size={13} aria-hidden="true" /></small>
+                    </Link>
+                  </li>)}
+                  {loanRequests.map((loan) => <li key={loan.id}>
+                    <Link className="notification-item" href={`/groups/${loan.groupId}/loans/${loan.id}`} onClick={() => setNotificationsOpen(false)}>
+                      <strong>{t.newLoanRequest}</strong>
+                      <span>{t.loanRequestNotificationText.replace("{amount}", formatRwf(loan.amount)).replace("{group}", loan.groupName)}</span>
+                      <small>{t.reviewLoanRequest}<ArrowRight size={13} aria-hidden="true" /></small>
                     </Link>
                   </li>)}
                 </ul> : <p className="notification-empty">{t.noNotifications}</p>}
