@@ -60,16 +60,18 @@ insert into public.loan_settings (
   max_repayment_months, late_penalty_percent, approvals_required,
   approvals_mode, allow_active_loan_repeat
 )
-select id,
-  coalesce((other_rules->>'interest_rate_percent')::numeric, 2.5000),
-  coalesce(other_rules->>'interest_type', 'FLAT'),
-  max_loan_multiple,
+select gs.group_id,
+  coalesce((gs.other_rules->>'interest_rate_percent')::numeric, 2.5000),
+  coalesce(gs.other_rules->>'interest_type', 'FLAT'),
+  gs.max_loan_multiple,
   12,
-  coalesce((other_rules->>'late_penalty_percent')::numeric, 0),
+  coalesce((gs.other_rules->>'late_penalty_percent')::numeric, 0),
   1,
   'MAJORITY',
   false
-from public.group_settings
+from public.group_settings gs
+-- Legacy group_settings can outlive a group in databases with inconsistent historical data.
+join public.savings_groups sg on sg.id = gs.group_id
 on conflict (group_id) do nothing;
 
 alter table public.loan_settings enable row level security;
